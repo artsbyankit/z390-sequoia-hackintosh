@@ -1,8 +1,8 @@
 # SMCProcessor.kext
 
-**Version:** 1.3.7
+**Version:** 1.3.8
 **Source:** [acidanthera/VirtualSMC](https://github.com/acidanthera/VirtualSMC/releases)
-**Required by:** Z390 Sequoia (Optional for H310 builds)
+**Required by:** Z390 Sequoia
 
 ## Purpose
 
@@ -12,5 +12,4 @@ CPU temperature monitoring plugin for VirtualSMC. Provides accurate CPU temperat
 
 - Plugin for VirtualSMC.kext
 - Works with `istat menus`, `TG Pro`, `Macs Fan Control`, and other monitoring apps
-- Optional on H310 builds, included by default on Z390
 - Requires `VirtualSMC.kext` to be loaded

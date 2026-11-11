@@ -1,8 +1,8 @@
 # WhateverGreen.kext
 
-**Version:** 1.7.0
+**Version:** 1.7.1
 **Source:** [acidanthera/WhateverGreen](https://github.com/acidanthera/WhateverGreen/releases)
-**Required by:** All builds
+**Required by:** Z390 Sequoia
 
 ## Purpose
 

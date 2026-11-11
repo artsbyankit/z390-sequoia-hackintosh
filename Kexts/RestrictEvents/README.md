@@ -2,7 +2,7 @@
 
 **Version:** 1.1.6
 **Source:** [acidanthera/RestrictEvents](https://github.com/acidanthera/RestrictEvents/releases)
-**Required by:** H310 Tahoe, Z390 Sequoia
+**Required by:** Z390 Sequoia
 
 ## Purpose
 
@@ -17,6 +17,4 @@ Blocks unwanted system events and enables OTA (Over-The-Air) macOS updates on un
 
 ## Notes
 
-- Required for **Tahoe OTA updates** (H310 Tahoe build)
 - Required for **Sequoia OTA updates** (Z390 build + `revpatch=sbvmm`)
-- Optional for H310 Sequoia (can also set SecureBootModel=Disabled for OTA)

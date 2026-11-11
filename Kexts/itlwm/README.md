@@ -16,7 +16,6 @@ Intel WiFi driver for macOS. Enables WiFi on Intel Wireless-AC 9560 (CNVi) and o
 
 ## Notes
 
-- Z390-specific — H310 builds have no WiFi hardware
 - HeliPort must be set to launch at login (create LaunchAgent)
 - Supports WPA/WPA2/WPA3
 - Stable for daily use but not as seamless as native AirPort

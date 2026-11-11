@@ -1,8 +1,8 @@
 # VirtualSMC.kext
 
-**Version:** 1.3.7
+**Version:** 1.3.8
 **Source:** [acidanthera/VirtualSMC](https://github.com/acidanthera/VirtualSMC/releases)
-**Required by:** All builds
+**Required by:** Z390 Sequoia
 
 ## Purpose
 

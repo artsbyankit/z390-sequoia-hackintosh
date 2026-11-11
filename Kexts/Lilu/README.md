@@ -2,7 +2,7 @@
 
 **Version:** 1.7.2
 **Source:** [acidanthera/Lilu](https://github.com/acidanthera/Lilu/releases)
-**Required by:** All builds
+**Required by:** Z390 Sequoia
 
 ## Purpose
 

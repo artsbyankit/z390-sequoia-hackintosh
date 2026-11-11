@@ -2,8 +2,7 @@
 
 > **System:** Gigabyte Z390 AORUS PRO WIFI + i7-9700K + RX 6600 XT
 > **macOS:** Sequoia 15.7.7 (Build 24G720)
-> **OpenCore:** 1.0.x (RELEASE)
-> **Built with:** [OpenCode](https://opencode.ai)
+> **OpenCore:** 1.0.8 (RELEASE)
 > **Status:** Finalized — stable for daily use
 
 ---
@@ -13,36 +12,33 @@
 1. [Hardware Specifications](#hardware-specifications)
 2. [The RAM Issue — 64GB Configuration](#the-ram-issue--64gb-configuration)
 3. [Known Issues — Sleep & Hibernation](#known-issues--sleep--hibernation)
-4. [About OpenCode](#about-opencode)
-5. [BIOS Settings (Gigabyte Z390 AORUS PRO WIFI)](#bios-settings-gigabyte-z390-aorus-pro-wifi)
-6. [Tools You Need](#tools-you-need)
-7. [EFI Directory Structure](#efi-directory-structure)
-8. [Kexts Required](#kexts-required)
-9. [SSDTs Required](#ssdts-required)
-10. [Firmware Drivers](#firmware-drivers)
-11. [Config.plist — Complete Reference](#configplist--complete-reference)
-12. [Installation Process](#installation-process)
-13. [Post-Install — Audio](#post-install--audio)
-14. [Post-Install — WiFi (Intel 9560 CNVi)](#post-install--wifi-intel-9560-cnvi)
-15. [Post-Install — Bluetooth (Intel 9560 CNVi)](#post-install--bluetooth-intel-9560-cnvi)
-16. [Post-Install — SMBIOS Refinement](#post-install--smbios-refinement)
-17. [Troubleshooting](#troubleshooting)
-18. [Current System State](#current-system-state)
-19. [Key Differences from H310 Build](#key-differences-from-h310-build)
-20. [Download Links](#download-links)
-21. [Long-Term Maintenance](#long-term-maintenance)
+4. [BIOS Settings (Gigabyte Z390 AORUS PRO WIFI)](#bios-settings-gigabyte-z390-aorus-pro-wifi)
+5. [Tools You Need](#tools-you-need)
+6. [EFI Directory Structure](#efi-directory-structure)
+7. [Kexts Required](#kexts-required)
+8. [SSDTs Required](#ssdts-required)
+9. [Firmware Drivers](#firmware-drivers)
+10. [Config.plist — Complete Reference](#configplist--complete-reference)
+11. [Installation Process](#installation-process)
+12. [Post-Install — Audio](#post-install--audio)
+13. [Post-Install — WiFi (Intel 9560 CNVi)](#post-install--wifi-intel-9560-cnvi)
+14. [Post-Install — Bluetooth (Intel 9560 CNVi)](#post-install--bluetooth-intel-9560-cnvi)
+15. [Post-Install — SMBIOS Refinement](#post-install--smbios-refinement)
+16. [Troubleshooting](#troubleshooting)
+17. [Current System State](#current-system-state)
+18. [Download Links](#download-links)
+19. [Long-Term Maintenance](#long-term-maintenance)
 
 ---
 
 ## Why Sequoia Over Tahoe?
 
-> **Personal Experience:** I've run both macOS Tahoe and Sequoia extensively on these builds. Here's why Sequoia wins:
+> **Personal Experience:** I've run both macOS Tahoe and Sequoia extensively on this build. Here's why Sequoia wins:
 
 | Factor | Sequoia (15.7.7) | Tahoe (26.2) |
 |--------|-----------------|---------------|
 | **Snappiness** | Fast, responsive UI | Slower, icons lag |
 | **Audio** | AppleALC (full SIP) | VoodooHDA + SIP hack |
-| **Adobe CC (Cracked)** | Fully compatible | Many apps break |
 | **WhateverGreen** | Full GPU support | AMD connector issues |
 | **WiFi/BT** | Stable (itlwm + IntelBT) | Experimental |
 | **Overall Stability** | Rock solid for daily use | More bugs |
@@ -60,13 +56,13 @@
 | **CPU** | Intel Core i7-9700K (8C/8T, 3.6GHz) | Native (UHD 630 iGPU) |
 | **GPU** | AMD Radeon RX 6600 XT (8GB) — Navi 23 | Needs `agdpmod=pikera` |
 | **iGPU** | Intel UHD Graphics 630 (compute only) | Desktop framebuffer |
-| **RAM** | 64GB DDR4 (4x Corsair Vengeance LPX 16GB @ 3000MHz) | See RAM Issue below |
+| **RAM** | 64GB DDR4 (4x Corsair Vengeance LPX 16GB @ 3000MHz) | My setup only — see RAM Issue below |
 | **NVMe (macOS)** | WD Blue SN570 1TB | TRIM enabled |
 | **SATA SSD (Win11)** | SK hynix SC311 128GB | Dual boot |
 | **SATA HDD** | WDC WD10JPVX 1TB (ExFAT) | Shared storage |
 | **SATA HDD** | Seagate ST380211AS 80GB (ExFAT) | Shared storage |
-| **Audio** | Realtek ALC1220-VB | AppleALC 1.9.7 + alcid=1 |
-| **Ethernet** | Intel I219-V GbE LAN | IntelMausi 1.0.7 |
+| **Audio** | Realtek ALC1220-VB | AppleALC 1.9.8 + alcid=1 |
+| **Ethernet** | Intel I219-V GbE LAN | IntelMausi 1.0.8 |
 | **WiFi** | Intel Wireless-AC 9560 (CNVi) | itlwm 2.3.0 + HeliPort 1.5.0 |
 | **Bluetooth** | Intel BT 5 (CNVi) — USB 0x8087,0x0AAA | IntelBluetoothFirmware 2.4.0 |
 | **Display 1** | Acer XZ306CX (2560x1080 @ 200Hz DP) | |
@@ -76,20 +72,27 @@
 
 ## The RAM Issue — 64GB Configuration
 
-> **DDR4 Speed Depends on DIMM Count**
+> **Note: This is a problem with my particular RAM, not with the build.** Most people using this EFI won't run into it.
+>
+> I bought the four 16GB Corsair Vengeance LPX sticks separately, at different times and prices. The model number is the same on all of them, but the memory chips inside are from different manufacturers (some Samsung, some Hynix). With **2 sticks (32GB)**, XMP runs at 3000MHz with no problems. With **all 4 sticks (64GB)**, XMP isn't stable, so I lock the speed at 2666MHz. Honestly, buying mismatched sticks was my own mistake. I haven't solved it in the BIOS yet.
+>
+> **If your RAM is one matched kit (all sticks bought together), turn on XMP first. It will most likely work.** The details below are kept for anyone who ends up with mixed sticks like mine.
 
-| Configuration | RAM Kit | Max Stable Speed | Works? |
+> **On my build: XMP works with 2 sticks, but not with all 4**
+
+| Configuration | Memory chips | Max Stable Speed | Works? |
 |-------------|---------|-----------------|--------|
-| **32GB (2x16GB)** | Corsair Vengeance LPX 3000MHz | **3000MHz** | Full XMP speed! |
-| **64GB (4x16GB)** | Corsair Vengeance LPX 3000MHz | **2666MHz** | Must downclock |
+| **32GB (2x16GB)** | Same manufacturer | **3000MHz** | Full XMP speed, no issues |
+| **64GB (4x16GB)** | Mixed Samsung + Hynix | **2666MHz** | XMP unstable, locked to 2666MHz |
 
-### Why 64GB Limits to 2666MHz
+### Why My 64GB Is Limited to 2666MHz
 
-- **i7-9700K memory controller:** Officially supports DDR4-2666 per Intel ARK. Running 4 dual-rank DIMMs stresses the controller far more than 2 sticks.
-- **4 DIMMs = more load:** Even high-end boards struggle with 4 sticks at rated XMP. The memory controller has to drive twice the electrical load.
-- **2 DIMMs = no problem:** With just 2x16GB, the controller easily hits 3000MHz. XMP Profile 1 works flawlessly.
+- **Intel's official rating for the i7-9700K is DDR4-2666.** It supports up to 128GB of RAM, but 2666MHz is the speed Intel guarantees. Anything faster, including XMP 3000MHz, is technically overclocking the memory. See the [Intel spec page for the i7-9700K](https://www.intel.com/content/www/us/en/products/sku/186604/intel-core-i79700k-processor-12m-cache-up-to-4-90-ghz/specifications.html) (Memory Specifications: Max Memory Size 128 GB, Memory Types DDR4-2666).
+- **Four sticks are harder to run fast than two.** With all 4 slots filled, the CPU's memory controller has twice the load, so speeds above 2666MHz are less likely to be stable.
+- **My mixed Samsung and Hynix chips make it worse.** Even under the same Corsair model number, the sticks behave differently, which is probably why XMP fails with all 4 on my machine. Two of my sticks together run 3000MHz without problems.
+- **What this means for you:** with a matched 4x16GB kit (bought together, same chips in every stick), you have a much better chance of running 64GB with XMP. If it isn't stable, 2666MHz is still Intel's official speed, so you lose nothing compared with the spec.
 
-### The Fix for 64GB
+### The Fix for 64GB (mixed sticks)
 
 > **Tip:** Manual Setting at 2666MHz
 
@@ -168,27 +171,6 @@ sudo pmset -a displaysleep 10    # 10 minutes
 
 ---
 
-## About OpenCode
-
-> **Important:** This Entire Hackintosh Was Built with [OpenCode](https://opencode.ai)
->
-> OpenCode handled the complete build process — from blank EFI to fully working system with WiFi, Bluetooth, audio, and GPU acceleration. It is genuinely the best tool for Hackintosh.
-
-| Task | How OpenCode Handled It |
-|------|------------------------|
-| **EFI creation** | Generated everything from scratch — never opened a config.plist |
-| **H310 to Z390 adaptation** | Changed every component correctly (booter quirks, kexts, SSDTs) |
-| **SetupVirtualMap fix** | Caught that Gigabyte Z390 needs this (kernel panic without it) |
-| **USBPorts correction** | Replaced wrong AORUS ULTRA port map with correct PRO WIFI one |
-| **Ethernet swap** | RealtekRTL8111 → IntelMausi for Intel I219-V controller |
-| **AppleALC config** | Set alcid=1 for ALC1220 |
-| **Bluetooth NVRAM fix** | Diagnosed and fixed Sequoia BT initialization bug |
-| **All debugging** | IORegistry checks, kextstat, nvram inspection |
-
-> *I tried other AIs before OpenCode. Nothing comes close. OpenCode understood the hardware differences between H310 and Z390, made architectural decisions about SSDTs, and caught critical bugs. The EFI it produced is the most polished I've ever had.*
-
----
-
 ## BIOS Settings (Gigabyte Z390 AORUS PRO WIFI)
 
 Press `Del` at boot. Reset to optimized defaults first.
@@ -226,7 +208,6 @@ Press `Del` at boot. Reset to optimized defaults first.
 
 | Tool | Purpose | Download |
 |------|---------|----------|
-| **OpenCode** | AI build assistant | https://opencode.ai |
 | OpenCorePkg | Bootloader | [GitHub](https://github.com/acidanthera/OpenCorePkg/releases) |
 | ProperTree | Config editor | [GitHub](https://github.com/corpnewt/ProperTree) |
 | GenSMBIOS | Serial generator | [GitHub](https://github.com/corpnewt/GenSMBIOS) |
@@ -288,14 +269,14 @@ EFI_Z390/
 |-------|------|---------|-----|
 | 1 | USBPower.kext | 1.0 | USB power + port types (PRO WIFI) |
 | 2 | Lilu.kext | 1.7.2 | Foundation |
-| 3 | VirtualSMC.kext | 1.3.7 | SMC emulation — **required to boot** |
-| 4 | WhateverGreen.kext | 1.7.0 | GPU patching |
-| 5 | SMCProcessor.kext | 1.3.7 | CPU temp |
-| 6 | SMCSuperIO.kext | 1.3.7 | Fan monitoring |
-| 7 | IntelMausi.kext | 1.0.7 | Intel I219-V Ethernet |
+| 3 | VirtualSMC.kext | 1.3.8 | SMC emulation — **required to boot** |
+| 4 | WhateverGreen.kext | 1.7.1 | GPU patching |
+| 5 | SMCProcessor.kext | 1.3.8 | CPU temp |
+| 6 | SMCSuperIO.kext | 1.3.8 | Fan monitoring |
+| 7 | IntelMausi.kext | 1.0.8 | Intel I219-V Ethernet |
 | 8 | NVMeFix.kext | 1.1.3 | NVMe power mgmt |
 | 9 | RestrictEvents.kext | 1.1.6 | OTA updates |
-| 10 | AppleALC.kext | 1.9.7 | Audio (ALC1220, alcid=1) |
+| 10 | AppleALC.kext | 1.9.8 | Audio (ALC1220, alcid=1) |
 | 11 | itlwm.kext | 2.3.0 | Intel WiFi |
 | 12 | IntelBluetoothFirmware.kext | 2.4.0 | BT firmware |
 | 13 | IntelBTPatcher.kext | 2.4.0 | BT patching |
@@ -352,7 +333,7 @@ EFI_Z390/
 ```
 PciRoot(0x0)/Pci(0x2,0x0)
 AAPL,ig-platform-id = 0300913E
-device-id           = 3E9B0000
+device-id           = 9B3E0000
 enable-hdmi20       = 01000000
 framebuffer-patch-enable = 01000000
 framebuffer-stolenmem = 00003001
@@ -405,8 +386,6 @@ ForceDisplayRotationInEFI
 | SystemSerialNumber | Generate with GenSMBIOS |
 | MLB | Generate with GenSMBIOS |
 | SystemUUID | Generate with GenSMBIOS |
-
-**SMBIOS Evolution:** Macmini8,1 → iMac20,2 → **iMac19,1** (correct for 9th-gen i7 + dGPU)
 
 ---
 
@@ -501,7 +480,7 @@ system_profiler SPBluetoothDataType
 | AppleIntelCFLGraphics panic | iGPU framebuffer — try `00009B3E` |
 | Stuck at `EB` | EnableWriteUnprotector=YES, RebuildAppleMemoryMap=NO |
 | No audio | Try `alcid=7`, `11`, or `13` |
-| Ethernet not working | Needs IntelMausi (not RealtekRTL8111) |
+| Ethernet not working | Check IntelMausi.kext is loaded (`kextstat \| grep Mausi`) |
 | Bluetooth missing | SSDT-RHUB loaded? NVRAM BT entries present? |
 | WiFi not showing | HeliPort.app running? itlwm.kext loaded? |
 | **Sleep not working** | **Known Z390 limitation** |
@@ -515,8 +494,8 @@ system_profiler SPBluetoothDataType
 - macOS Sequoia 15.7.7
 - WiFi (itlwm 2.3.0 + HeliPort 1.5.0)
 - Bluetooth (Intel 9560)
-- Ethernet (IntelMausi 1.0.7)
-- Audio (AppleALC 1.9.7, alcid=1)
+- Ethernet (IntelMausi 1.0.8)
+- Audio (AppleALC 1.9.8, alcid=1)
 - Graphics (RX 6600 XT, Metal 3)
 - Dual displays (2560x1080 DP + 1366x768 HDMI)
 - USB (all ports via SSDT-RHUB)
@@ -527,29 +506,10 @@ system_profiler SPBluetoothDataType
 
 ---
 
-## Key Differences from H310 Build
-
-| Aspect | H310 | Z390 (This Build) |
-|--------|------|-------------------|
-| **NVRAM** | Fake (SSDT-PMC) | **Native** |
-| **CPU** | i5-8400 (6C/6T) | **i7-9700K (8C/8T)** |
-| **RAM** | 32GB @ 2667MHz | **64GB @ 2666MHz / 32GB @ 3000MHz** |
-| **Ethernet** | Realtek → RealtekRTL8111 | Intel I219-V → **IntelMausi** |
-| **Audio** | ALC662 → AppleALC | **ALC1220 → AppleALC (alcid=1)** |
-| **USB** | USBMap.kext | USBPower.kext + SSDT-RHUB |
-| **WiFi/BT** | None (Ethernet only) | **Intel 9560 (full WiFi + BT)** |
-| **Booter** | Legacy (EWU=YES) | Hybrid (EWU=YES, RAMap=NO) |
-| **SSDTs** | 4 | **7** (+BRG0, SBUS-MCHC, RHUB) |
-| **SMBIOS** | Macmini8,1 | **iMac19,1** |
-| **Sleep** | Unknown | **Known Z390 limitation** |
-
----
-
 ## Download Links
 
 | Resource | URL |
 |----------|-----|
-| **OpenCode** | https://opencode.ai |
 | OpenCorePkg | https://github.com/acidanthera/OpenCorePkg/releases |
 | Lilu | https://github.com/acidanthera/Lilu/releases |
 | VirtualSMC | https://github.com/acidanthera/VirtualSMC/releases |
@@ -584,7 +544,7 @@ system_profiler SPBluetoothDataType
 - **`radpg=15`** — Black screen after Windows reboot
 - **Intel Bluetooth kexts** — All 3 needed
 - **`SetupVirtualMap=YES`** — Gigabyte needs this
-- **64GB RAM at 3000MHz** — Use 2666MHz
+- **64GB RAM at 3000MHz** — Use 2666MHz (my mixed Samsung/Hynix sticks only; matched kits can use XMP)
 
 ### Health Checks (Every 6 Months)
 
@@ -594,25 +554,3 @@ smartctl -a /dev/disk0
 kextstat | grep -i "intel\|blue\|applealc\|whatever\|virtual"
 nvram -p | grep -i bluetooth
 ```
-
----
-
-## Farewell — A Final Word
-
-> *Hackintoshing has been an incredible ride — from the early days of tonymacx86 and Multibeast, through Clover, to OpenCore. This guide is my **final, finalized version**. I will no longer update guides, EFIs, or configs from this point on.*
->
-> *macOS Sequoia will be my daily driver for the next 2-3 years, at which point I'll move to Apple Silicon. This Z390 build has been rock solid, and everything documented here reflects the actual running EFI on my machine.*
->
-> *Thank you to the Hackintosh community for the knowledge, the tools, and the journey. It's been wonderful.*
->
-> *— Ankit Patel, July 2026*
-
----
-
-> *Built with [OpenCode](https://opencode.ai) — This entire build — from the first blank EFI to the last Bluetooth fix — was created with OpenCode. OpenCode handled hardware adaptation, kext selection, booter quirk tuning, audio fixes, WiFi/BT configuration, and every troubleshooting step. I never opened a config.plist file directly.*
-
----
-
-*End of Document — Z390 Hackintosh Guide (macOS Sequoia 15.7.7)*
-*Finalized: July 6, 2026*
-*Built with: [OpenCode](https://opencode.ai)*

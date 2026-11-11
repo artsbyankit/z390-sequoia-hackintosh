@@ -14,6 +14,5 @@ Custom USB power and port type configuration for Gigabyte Z390 AORUS PRO WIFI.
 
 ## Notes
 
-- Z390-specific — port layout differs from H310
-- H310 uses **USBMap.kext** instead
+- Z390 AORUS PRO WIFI-specific port layout
 - SSDT-RHUB.aml is required alongside this for Bluetooth to work

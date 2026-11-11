@@ -2,7 +2,7 @@
 
 **Version:** 1.1.3
 **Source:** [acidanthera/NVMeFix](https://github.com/acidanthera/NVMeFix/releases)
-**Required by:** All builds
+**Required by:** Z390 Sequoia
 
 ## Purpose
 
@@ -14,6 +14,5 @@ Power management and initialization fix for NVMe SSDs on non-Apple hardware. Fix
 
 ## Notes
 
-- Essential for NVMe boot drives on H310/Z390
-- Samsung SSDs (like the 970 EVO in the H310 build) benefit significantly
+- Essential for the NVMe boot drive (WD Blue SN570) on this Z390 build
 - Works as a Lilu plugin
