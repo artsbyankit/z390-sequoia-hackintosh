@@ -7,6 +7,21 @@
 
 ---
 
+## Download the EFI
+
+Two ready-to-use EFIs (also on the [Releases](https://github.com/artsbyankit/z390-sequoia-hackintosh/releases) page):
+
+| Folder | Use it for | Difference |
+| :--- | :--- | :--- |
+| [`EFI-SSD-Stable/EFI`](EFI-SSD-Stable/EFI) | Daily use on the SSD | RELEASE builds, no logs |
+| [`EFI-USB-Debug/EFI`](EFI-USB-Debug/EFI) | Installing / testing from a USB stick | DEBUG builds of OpenCore 1.0.8, Lilu, AppleALC and WhateverGreen; verbose boot (`-v`); writes an `opencore-*.txt` log and a `SysReport` folder to the USB at every boot |
+
+> **Warning:** `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` in `config.plist` are **placeholders**. Generate your own iMac19,1 values with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) and set ROM to your Ethernet MAC address.
+
+Both EFIs pass `ocvalidate` 1.0.8. Install from the **Debug** EFI on USB; once macOS boots fine, copy the **Stable** EFI to the SSD's EFI partition.
+
+---
+
 ## Table of Contents
 
 1. [Hardware Specifications](#hardware-specifications)
@@ -219,7 +234,7 @@ Press `Del` at boot. Reset to optimized defaults first.
 ## EFI Directory Structure
 
 ```
-EFI_Z390/
+EFI/
 ├── BOOT/
 │   └── BOOTx64.efi
 └── OC/
