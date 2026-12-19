@@ -498,6 +498,21 @@ system_profiler SPBluetoothDataType
 
 > **Note:** The EFIs in this repo ship with iMac19,1. `Macmini8,1` also boots fine on this build (I run it on my own machine because I prefer "Mac mini" in About This Mac) — if you use it, set `PlatformInfo → Generic → ProcessorType` to `1801` so the CPU shows correctly, and generate a Macmini8,1 serial. iMac19,1 remains the better hardware match (Intel iGPU for compute + AMD GPU for display).
 
+### Optional: Custom CPU Name in About This Mac
+
+This is **cosmetic only**. It changes the text macOS shows, not the real clock speed, so you can write anything you like. The EFIs in this repo don't set it. `RestrictEvents.kext` (already included) does the work.
+
+In `config.plist`:
+
+| Where | Change |
+|-------|--------|
+| NVRAM → Add → `7C436110-AB2A-4BBB-A880-FE41995C9F82` → `boot-args` | Replace `revpatch=sbvmm` with `revpatch=sbvmm,cpuname revcpu=1` |
+| NVRAM → Add → `4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102` | Add `revcpuname` (String), e.g. `Intel Core i7-9700K @ 5.0 GHz` (max 48 characters) |
+| NVRAM → Delete → `4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102` | Add `revcpuname`, so later name changes take effect |
+| PlatformInfo → Generic → `ProcessorType` | `3841` (needed on 8-core CPUs) |
+
+Reboot to see it. macOS still reports the processor speed separately as the base clock (3.6 GHz on the i7-9700K).
+
 ---
 
 ## Troubleshooting
