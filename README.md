@@ -134,24 +134,35 @@ Or: Enable XMP Profile 1, then manually override the multiplier to 26.66.
 
 ## Sleep & Hibernation
 
-> **Update (Sequoia 15.8.2):** Sleep works on this build. Earlier versions of this guide listed it as a Z390 limitation — that is no longer true with this EFI.
+> **Keep sleep and hibernation off on this build.** Let only the display sleep.
 
 | Feature | Status |
 |---------|--------|
-| Sleep (Apple menu → Sleep, and idle timer) | **Works** |
-| Wake from USB keyboard / mouse | **Works** |
 | Display sleep | Works |
-| Hibernation (mode 3/25) | Not tested — keep it off (see below) |
+| Sleep (Apple menu → Sleep, or idle timer) | **Unreliable — can crash on wake** |
+| Hibernation (mode 3/25) | **Not supported — keep it off** |
 
-OpenCore is set to `HibernateMode = None`, so use plain sleep and turn hibernation off in macOS:
+### What Happens
 
-```bash
-sudo pmset -a hibernatemode 0
-sudo pmset -a standby 0
-sudo pmset -a autopoweroff 0
+On Sequoia 15.8.2, one 30-second sleep woke up fine, but the first overnight sleep ended in a kernel panic about 13 seconds after wake:
+
+```
+FATAL ERROR: PSP BL @AmdRadeonController.cpp
+Failure during wake: PEG0() : Some drivers failed to handle setPowerState
 ```
 
-If the machine wakes by itself, `pmset -g log | grep -E "Wake from|Sleep  "` shows the wake reason.
+The RX 6600 XT (in slot PEG0) did not start up again after sleep. The exact trigger isn't confirmed.
+
+### Turn Sleep Off
+
+```bash
+sudo pmset -a sleep 0 disablesleep 1 hibernatemode 0 standby 0 powernap 0
+sudo pmset -a displaysleep 10    # screen off after 10 minutes
+```
+
+`disablesleep 1` also blocks Apple menu → Sleep. To undo it, run `sudo pmset -a disablesleep 0 sleep 10`.
+
+When you're away, lock the screen or shut down. OpenCore is also set to `HibernateMode = None`.
 
 ---
 
@@ -526,7 +537,7 @@ Reboot to see it. macOS still reports the processor speed separately as the base
 | Ethernet not working | Check IntelMausi.kext is loaded (`kextstat \| grep Mausi`) |
 | Bluetooth missing | SSDT-RHUB loaded? NVRAM BT entries present? |
 | WiFi not showing | HeliPort.app running? itlwm.kext loaded? |
-| Sleep not working / wakes by itself | Set `hibernatemode 0` (see Sleep & Hibernation), check the wake reason with `pmset -g log` |
+| Crash or black screen after sleep (`PSP BL` panic) | Keep sleep off (see [Sleep & Hibernation](#sleep--hibernation)) |
 | Boot hang after update | Reset NVRAM from picker |
 | Black screen after Windows reboot | Missing `radpg=15` in boot-args |
 
@@ -545,7 +556,7 @@ Reboot to see it. macOS still reports the processor speed separately as the base
 - NVMe TRIM
 - Dual boot with Windows 11
 - ExFAT shared storage
-- Sleep and wake from USB keyboard/mouse (hibernation not tested)
+- Display sleep only — system sleep and hibernation are turned off (RX 6600 XT can crash on wake)
 
 ---
 
