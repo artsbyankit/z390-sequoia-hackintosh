@@ -71,7 +71,7 @@ Both EFIs were boot-tested on this machine on Sequoia 15.8.2 (with my own serial
 | **CPU** | Intel Core i7-9700K (8C/8T, 3.6GHz) | Native (UHD 630 iGPU) |
 | **GPU** | AMD Radeon RX 6600 XT (8GB) — Navi 23 | Needs `agdpmod=pikera` |
 | **iGPU** | Intel UHD Graphics 630 (compute only) | Desktop framebuffer |
-| **RAM** | 64GB DDR4 (4x Corsair Vengeance LPX 16GB @ 3000MHz) | My setup only — see RAM Issue below |
+| **RAM** | 64GB DDR4 (4x Corsair Vengeance LPX 16GB @ 3000MHz) | Set by hand in the BIOS — see RAM section below |
 | **NVMe (macOS)** | WD Blue SN570 1TB | TRIM enabled |
 | **SATA SSD (Win11)** | SK hynix SC311 128GB | Dual boot |
 | **SATA HDD** | WDC WD10JPVX 1TB (ExFAT) | Shared storage |
@@ -87,29 +87,35 @@ Both EFIs were boot-tested on this machine on Sequoia 15.8.2 (with my own serial
 
 ## The RAM Issue — 64GB Configuration
 
-> **Note: This is a problem with my particular RAM, not with the build.** Most people using this EFI won't run into it.
+> **Update: solved.** All 4 sticks (64GB) now run at **3000MHz**. Automatic XMP still isn't stable with my mixed sticks, so I entered the memory settings by hand in the BIOS.
 >
-> I bought the four 16GB Corsair Vengeance LPX sticks separately, at different times and prices. The model number is the same on all of them, but the memory chips inside are from different manufacturers (some Samsung, some Hynix). With **2 sticks (32GB)**, XMP runs at 3000MHz with no problems. With **all 4 sticks (64GB)**, XMP isn't stable, so I lock the speed at 2666MHz. Honestly, buying mismatched sticks was my own mistake. I haven't solved it in the BIOS yet.
->
-> **If your RAM is one matched kit (all sticks bought together), turn on XMP first. It will most likely work.** The details below are kept for anyone who ends up with mixed sticks like mine.
+> **This was a problem with my particular RAM, not with the build.** Most people using this EFI won't run into it. If your RAM is one matched kit (all sticks bought together), turn on XMP first. It will most likely work.
 
-> **On my build: XMP works with 2 sticks, but not with all 4**
+I bought the four 16GB Corsair Vengeance LPX sticks separately, at different times and prices. The model number is the same on all of them, but the memory chips inside are different (some Samsung, some Hynix), and sticks like these can also be organised differently inside.
 
-| Configuration | Memory chips | Max Stable Speed | Works? |
+| Configuration | Memory chips | Speed | How |
 |-------------|---------|-----------------|--------|
-| **32GB (2x16GB)** | Same manufacturer | **3000MHz** | Full XMP speed, no issues |
-| **64GB (4x16GB)** | Mixed Samsung + Hynix | **2666MHz** | XMP unstable, locked to 2666MHz |
+| **32GB (2x16GB)** | Same manufacturer | **3000MHz** | XMP, no issues |
+| **64GB (4x16GB)** | Mixed Samsung + Hynix | **3000MHz** | Manual settings (automatic XMP is unstable) |
 
-### Why My 64GB Is Limited to 2666MHz
+### Why XMP Fails With Mixed Sticks
 
-- **Intel's official rating for the i7-9700K is DDR4-2666.** It supports up to 128GB of RAM, but 2666MHz is the speed Intel guarantees. Anything faster, including XMP 3000MHz, is technically overclocking the memory. See the [Intel spec page for the i7-9700K](https://www.intel.com/content/www/us/en/products/sku/186604/intel-core-i79700k-processor-12m-cache-up-to-4-90-ghz/specifications.html) (Memory Specifications: Max Memory Size 128 GB, Memory Types DDR4-2666).
-- **Four sticks are harder to run fast than two.** With all 4 slots filled, the CPU's memory controller has twice the load, so speeds above 2666MHz are less likely to be stable.
-- **My mixed Samsung and Hynix chips make it worse.** Even under the same Corsair model number, the sticks behave differently, which is probably why XMP fails with all 4 on my machine. Two of my sticks together run 3000MHz without problems.
-- **What this means for you:** with a matched 4x16GB kit (bought together, same chips in every stick), you have a much better chance of running 64GB with XMP. If it isn't stable, 2666MHz is still Intel's official speed, so you lose nothing compared with the spec.
+- **One set of timings doesn't suit every stick.** XMP loads a single profile, but different memory chips need different timings, even under the same model number.
+- **Four sticks are harder to run fast than two.** With all 4 slots filled, the CPU's memory controller has twice the load.
+- **3000MHz is an overclock.** Intel's official rating for the i7-9700K is DDR4-2666. See the [Intel spec page](https://www.intel.com/content/www/us/en/products/sku/186604/intel-core-i79700k-processor-12m-cache-up-to-4-90-ghz/specifications.html).
 
-### The Fix for 64GB (mixed sticks)
+### How to Get 64GB Running at 3000MHz (mixed sticks)
 
-> **Tip:** Manual Setting at 2666MHz
+1. Go to `BIOS → M.I.T. → Advanced Memory Settings`.
+2. Set the System Memory Multiplier to `30.00` (3000MHz).
+3. Enter the memory timings and voltage by hand instead of relying on XMP. The right values depend on your sticks, so don't copy someone else's blindly.
+4. Test for errors before trusting it with your files: [MemTest86](https://www.memtest86.com) from a USB stick, ideally overnight.
+
+**My results:** stable in Windows. In macOS, a 2-minute test of 44GB with all 8 CPU cores loaded found 0 errors. That is a short test, so do a longer one on your own machine.
+
+### Fallback: 2666MHz
+
+If you get errors, crashes or failed boots, go back to Intel's official speed:
 
 ```
 BIOS → M.I.T. → Advanced Memory Settings
@@ -118,17 +124,7 @@ BIOS → M.I.T. → Advanced Memory Settings
 - All other timings → Auto
 ```
 
-Or: Enable XMP Profile 1, then manually override the multiplier to 26.66.
-
-### Performance Impact (64GB at 2666MHz vs 3000MHz)
-
-| Workload | Difference |
-|----------|-----------|
-| Real-world tasks | ~2-5% slower |
-| Synthetic benchmarks | ~5-8% slower |
-| Gaming at 1440p | ~2% slower (GPU bottlenecked) |
-
-**For daily use, the difference is barely noticeable. Stability > speed.**
+It costs very little (roughly 2-5% in real-world tasks). **Stability > speed.**
 
 ---
 
@@ -195,7 +191,7 @@ Press `Del` at boot. Reset to optimized defaults first.
 | OS Type | Windows 8.1/10 UEFI Mode | UEFI boot |
 | DVMT Pre-Allocated | 64MB+ | iGPU stability |
 | SATA Mode | AHCI | Required |
-| **XMP** | **Profile 1** | **2666MHz for 64GB, 3000MHz for 32GB** |
+| **XMP** | **Profile 1** | **Matched sticks: 3000MHz. Mixed 4x16GB: set 3000MHz by hand (see RAM section)** |
 
 ---
 
@@ -598,7 +594,7 @@ Reboot to see it. macOS still reports the processor speed separately as the base
 - **`radpg=15`** — Black screen after Windows reboot
 - **Intel Bluetooth kexts** — All 3 needed
 - **`SetupVirtualMap=YES`** — Gigabyte needs this
-- **64GB RAM at 3000MHz** — Use 2666MHz (my mixed Samsung/Hynix sticks only; matched kits can use XMP)
+- **Manual RAM settings (64GB at 3000MHz)** — Automatic XMP is unstable with my mixed sticks. Fall back to 2666MHz if you see errors
 
 ### Health Checks (Every 6 Months)
 
