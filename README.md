@@ -1,7 +1,7 @@
 # Z390 Hackintosh Guide — macOS Sequoia (Long-Term Stable Build)
 
 > **System:** Gigabyte Z390 AORUS PRO WIFI + i7-9700K + RX 6600 XT
-> **macOS:** Sequoia 15.7.7 (Build 24G720)
+> **macOS:** Sequoia 15.8.2 (Build 24H232)
 > **OpenCore:** 1.0.8 (RELEASE)
 > **Status:** Finalized — stable for daily use
 
@@ -14,11 +14,11 @@ Two ready-to-use EFIs (also on the [Releases](https://github.com/artsbyankit/z39
 | Folder | Use it for | Difference |
 | :--- | :--- | :--- |
 | [`EFI-SSD-Stable/EFI`](EFI-SSD-Stable/EFI) | Daily use on the SSD | RELEASE builds, no logs |
-| [`EFI-USB-Debug/EFI`](EFI-USB-Debug/EFI) | Installing / testing from a USB stick | DEBUG builds of OpenCore 1.0.8, Lilu, AppleALC and WhateverGreen; verbose boot (`-v`); writes an `opencore-*.txt` log and a `SysReport` folder to the USB at every boot |
+| [`EFI-USB-Debug/EFI`](EFI-USB-Debug/EFI) | Installing / testing from a USB stick | DEBUG builds of OpenCore 1.0.8, Lilu, AppleALC and WhateverGreen; verbose boot (`-v keepsyms=1 debug=0x100 msgbuf=1048576 -liludbgall`); writes an `opencore-*.txt` log and a `SysReport` folder to the USB at every boot |
 
 > **Warning:** `SystemSerialNumber`, `MLB`, `SystemUUID` and `ROM` in `config.plist` are **placeholders**. Generate your own iMac19,1 values with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) and set ROM to your Ethernet MAC address.
 
-Both EFIs pass `ocvalidate` 1.0.8. Install from the **Debug** EFI on USB; once macOS boots fine, copy the **Stable** EFI to the SSD's EFI partition.
+Both EFIs were boot-tested on this machine on Sequoia 15.8.2 (with my own serials — the copies here differ only in the PlatformInfo placeholders). OpenCore 1.0.8 binaries are the unmodified official release builds; the only differences between the two EFIs are the debug settings above. Install from the **Debug** EFI on USB; once macOS boots fine, copy the **Stable** EFI to the SSD's EFI partition.
 
 ---
 
@@ -26,7 +26,7 @@ Both EFIs pass `ocvalidate` 1.0.8. Install from the **Debug** EFI on USB; once m
 
 1. [Hardware Specifications](#hardware-specifications)
 2. [The RAM Issue — 64GB Configuration](#the-ram-issue--64gb-configuration)
-3. [Known Issues — Sleep & Hibernation](#known-issues--sleep--hibernation)
+3. [Sleep & Hibernation](#sleep--hibernation)
 4. [BIOS Settings (Gigabyte Z390 AORUS PRO WIFI)](#bios-settings-gigabyte-z390-aorus-pro-wifi)
 5. [Tools You Need](#tools-you-need)
 6. [EFI Directory Structure](#efi-directory-structure)
@@ -50,7 +50,7 @@ Both EFIs pass `ocvalidate` 1.0.8. Install from the **Debug** EFI on USB; once m
 
 > **Personal Experience:** I've run both macOS Tahoe and Sequoia extensively on this build. Here's why Sequoia wins:
 
-| Factor | Sequoia (15.7.7) | Tahoe (26.2) |
+| Factor | Sequoia (15.8.2) | Tahoe (26.2) |
 |--------|-----------------|---------------|
 | **Snappiness** | Fast, responsive UI | Slower, icons lag |
 | **Audio** | AppleALC (full SIP) | VoodooHDA + SIP hack |
@@ -132,57 +132,26 @@ Or: Enable XMP Profile 1, then manually override the multiplier to 26.66.
 
 ---
 
-## Known Issues — Sleep & Hibernation
+## Sleep & Hibernation
 
-> **Common Hackintosh Limitation on Z390**
-
-### Sleep
+> **Update (Sequoia 15.8.2):** Sleep works on this build. Earlier versions of this guide listed it as a Z390 limitation — that is no longer true with this EFI.
 
 | Feature | Status |
 |---------|--------|
-| Manual sleep (Apple menu → Sleep) | **Does not work** |
-| Automatic sleep (timer) | **Does not work** |
+| Sleep (Apple menu → Sleep, and idle timer) | **Works** |
+| Wake from USB keyboard / mouse | **Works** |
 | Display sleep | Works |
-| Wake from USB/Bluetooth | Does not wake |
+| Hibernation (mode 3/25) | Not tested — keep it off (see below) |
 
-### Hibernation
-
-| Feature | Status |
-|---------|--------|
-| Hibernate (mode 3/25) | **Does not work** |
-| Safe Sleep | Does not work |
-
-### Why This Happens
-
-This is a **very common issue with Z390 Hackintosh builds**, especially Gigabyte boards. The root causes:
-
-1. **ACPI power state mapping** — macOS expects specific sleep/wake ACPI methods that Z390 firmware doesn't fully implement
-2. **USB wake support** — Intel 300-series USB controllers don't map cleanly to macOS USB power management
-3. **GPU power state** — RX 6600 XT (Navi 23) doesn't fully support macOS sleep power states on non-Apple hardware
-4. **Intel I219-V Ethernet** — Doesn't support magic packet wake in Hackintosh configuration
-
-### What Works
-
-- Turning off display (display sleep via System Settings → Lock Screen)
-- Manually turning off monitor(s) when not in use
-- Leaving the system running 24/7 (idle power draw is low)
-- Logging out / locking screen when away
-
-### Mitigation
+OpenCore is set to `HibernateMode = None`, so use plain sleep and turn hibernation off in macOS:
 
 ```bash
-# Disable sleep entirely (system will stay on)
-sudo pmset -a sleep 0
 sudo pmset -a hibernatemode 0
-sudo pmset -a disablesleep 1
-
-# Display sleep only (safe)
-sudo pmset -a displaysleep 10    # 10 minutes
+sudo pmset -a standby 0
+sudo pmset -a autopoweroff 0
 ```
 
-### Bottom Line
-
-> **Info:** This is a known limitation across all Z390 Hackintosh builds. It's not unique to this guide or this hardware. Everything else works perfectly. If sleep is critical for you, consider real Mac hardware or a different motherboard/chipset.
+If the machine wakes by itself, `pmset -g log | grep -E "Wake from|Sleep  "` shows the wake reason.
 
 ---
 
@@ -282,7 +251,7 @@ EFI/
 
 | Order | Kext | Version | Why |
 |-------|------|---------|-----|
-| 1 | USBPower.kext | 1.0 | USB power + port types (PRO WIFI) |
+| 1 | USBPower.kext | 1.1 | USB port map (PRO WIFI) |
 | 2 | Lilu.kext | 1.7.2 | Foundation |
 | 3 | VirtualSMC.kext | 1.3.8 | SMC emulation — **required to boot** |
 | 4 | WhateverGreen.kext | 1.7.1 | GPU patching |
@@ -296,6 +265,18 @@ EFI/
 | 12 | IntelBluetoothFirmware.kext | 2.4.0 | BT firmware |
 | 13 | IntelBTPatcher.kext | 2.4.0 | BT patching |
 | 14 | BlueToolFixup.kext | 2.7.2 | BT stack fix |
+
+> **USB map (USBPower.kext 1.1):** macOS allows 15 USB ports per controller, so the map keeps the ones that matter on this board:
+>
+> | Sockets | Ports | Speed |
+> |---------|-------|-------|
+> | 5 blue/red sockets on the back | HS03/04/05/07/08 + SS03/04/05/07/08 | USB 3 |
+> | 4 black sockets on the back (internal hub) | HS13 | USB 2 |
+> | 2 front-panel sockets | HS09, HS10 | USB 2 only |
+> | Back Type-C | SS06 | USB 3 devices only — not verified |
+> | Intel Bluetooth | HS14 (internal) | — |
+>
+> Left out: the internal USB 2 header hub (HS11) and the RGB Fusion controller (HS12) — neither does anything in macOS, and both still work in Windows — plus the front Type-C header. The map matches both `iMac19,1` and `Macmini8,1`. The USB 2 ports were found by plugging a device into every socket; the USB 3 ports are paired by Intel's usual numbering (HSnn ↔ SSnn). If a socket misbehaves, remap with [USBToolBox](https://github.com/USBToolBox/tool).
 
 ---
 
@@ -390,6 +371,8 @@ bluetoothInternalControllerInfo = AAAAAAAAAAAAAAAAAAA=
 bluetoothExternalDongleFailed
 bluetoothInternalControllerInfo
 boot-args
+csr-active-config
+prev-lang:kbd
 ForceDisplayRotationInEFI
 ```
 
@@ -454,6 +437,34 @@ cp -r itlwm.kext /Volumes/EFI/EFI/OC/Kexts/
 
 Creates virtual Ethernet interface — HeliPort provides its own menu bar icon.
 
+**Start HeliPort at login** — save this as `~/Library/LaunchAgents/com.openintelwireless.heliport.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.openintelwireless.heliport</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/open</string>
+		<string>-g</string>
+		<string>-a</string>
+		<string>/Applications/HeliPort.app</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>
+```
+
+Then load it once (it runs automatically at every login after that):
+
+```bash
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.openintelwireless.heliport.plist
+```
+
 ---
 
 ## Post-Install — Bluetooth (Intel 9560 CNVi)
@@ -485,6 +496,8 @@ system_profiler SPBluetoothDataType
 | iMac20,2 | 10th-gen desktop | Close but wrong gen |
 | **iMac19,1** | **9th-gen desktop** | **Correct** |
 
+> **Note:** The EFIs in this repo ship with iMac19,1. `Macmini8,1` also boots fine on this build (I run it on my own machine because I prefer "Mac mini" in About This Mac) — if you use it, set `PlatformInfo → Generic → ProcessorType` to `1801` so the CPU shows correctly, and generate a Macmini8,1 serial. iMac19,1 remains the better hardware match (Intel iGPU for compute + AMD GPU for display).
+
 ---
 
 ## Troubleshooting
@@ -498,7 +511,7 @@ system_profiler SPBluetoothDataType
 | Ethernet not working | Check IntelMausi.kext is loaded (`kextstat \| grep Mausi`) |
 | Bluetooth missing | SSDT-RHUB loaded? NVRAM BT entries present? |
 | WiFi not showing | HeliPort.app running? itlwm.kext loaded? |
-| **Sleep not working** | **Known Z390 limitation** |
+| Sleep not working / wakes by itself | Set `hibernatemode 0` (see Sleep & Hibernation), check the wake reason with `pmset -g log` |
 | Boot hang after update | Reset NVRAM from picker |
 | Black screen after Windows reboot | Missing `radpg=15` in boot-args |
 
@@ -506,18 +519,18 @@ system_profiler SPBluetoothDataType
 
 ## Current System State
 
-- macOS Sequoia 15.7.7
+- macOS Sequoia 15.8.2
 - WiFi (itlwm 2.3.0 + HeliPort 1.5.0)
 - Bluetooth (Intel 9560)
 - Ethernet (IntelMausi 1.0.8)
 - Audio (AppleALC 1.9.8, alcid=1)
 - Graphics (RX 6600 XT, Metal 3)
 - Dual displays (2560x1080 DP + 1366x768 HDMI)
-- USB (all ports via SSDT-RHUB)
+- USB (15-port map, USB 3 on the back sockets — see Kexts)
 - NVMe TRIM
 - Dual boot with Windows 11
 - ExFAT shared storage
-- **Sleep / Hibernation (known Z390 limitation)**
+- Sleep and wake from USB keyboard/mouse (hibernation not tested)
 
 ---
 
